@@ -27,6 +27,7 @@ afterEach(() => {
   act(() => root?.unmount())
   container?.remove()
   root = undefined
+  window.localStorage.clear()
   vi.unstubAllGlobals()
 })
 const click = async (element: HTMLElement) => { await act(async () => element.click()) }
@@ -88,7 +89,7 @@ describe('giao diện bài v2.1', () => {
     expect(questions[0].textContent).toContain('Chính xác')
     expect(container.textContent).toContain('1/3 câu đúng')
   })
-  it('bài tập có tick cục bộ và sao chép đúng prompt', async () => {
+  it('bài tập lưu tiến độ tick theo bài học và sao chép đúng prompt', async () => {
     const writeText = vi.fn().mockResolvedValue(undefined)
     Object.defineProperty(navigator, 'clipboard', { value: { writeText }, configurable: true })
     render()
@@ -97,6 +98,7 @@ describe('giao diện bài v2.1', () => {
     await click(checks[0])
     expect(checks[0].checked).toBe(true)
     expect(checks[1].checked).toBe(false)
+    expect(container.textContent).toContain('Đã xong 1/3 bước')
     expect(container.textContent).toContain(concept.exercise!.expectedResult)
     await click(buttons('Sao chép').at(-1)!)
     expect(writeText).toHaveBeenCalledWith('Rà lại danh sách trên nhánh thử. Chỉ báo cáo, không tự sửa.')
@@ -104,7 +106,24 @@ describe('giao diện bài v2.1', () => {
     container.remove()
     root = undefined
     render()
+    expect(container.querySelector<HTMLInputElement>('input[type="checkbox"]')!.checked).toBe(true)
+    await click(buttons('Bỏ chọn hết')[0])
     expect(container.querySelector<HTMLInputElement>('input[type="checkbox"]')!.checked).toBe(false)
+  })
+  it('có thanh điều hướng bước và chuyển chế độ học từng bước', async () => {
+    render()
+    const nav = container.querySelector('nav[aria-label="Điều hướng bước học"]')
+    expect(nav).toBeTruthy()
+    expect(container.textContent).toContain('Bước 1/')
+    await click(buttons('Học từng bước')[0])
+    expect(container.querySelector<HTMLElement>('#buoc-1')!.hidden).toBe(false)
+    expect(container.querySelector<HTMLElement>('#buoc-2')!.hidden).toBe(true)
+    await click(buttons('Bước tiếp theo →')[0])
+    expect(container.querySelector<HTMLElement>('#buoc-1')!.hidden).toBe(true)
+    expect(container.querySelector<HTMLElement>('#buoc-2')!.hidden).toBe(false)
+    await click(buttons('Xem toàn bài')[0])
+    expect(container.querySelector<HTMLElement>('#buoc-1')!.hidden).toBe(false)
+    expect(container.querySelector<HTMLElement>('#buoc-2')!.hidden).toBe(false)
   })
   it.each([false, true])('đánh số liên tục có Nhắc lại = %s, theo đúng số mục', recall => {
     for (const quiz of [undefined, concept.quiz]) {

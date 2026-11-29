@@ -2,10 +2,13 @@ import type { Metadata } from 'next'
 import Link from 'next/link'
 import { notFound } from 'next/navigation'
 import { AskAi } from '@/components/AskAi'
+import { AskAiDrawer } from '@/components/AskAiDrawer'
 import { Markdown } from '@/components/Markdown'
 import { LessonV2 } from '@/components/LessonV2'
 import { LessonSources } from '@/components/LessonSources'
+import { LessonNav } from '@/components/LessonNav'
 import { lessonContext, lessonQuiz, lessonStepCount } from '@/lib/concepts/lesson'
+import { learningOrder } from '@/lib/concepts/learningOrder'
 import { SelfCheck } from '@/components/SelfCheck'
 import { RiskGateNotice } from '@/components/RiskGateNotice'
 import { getConcept, loadConcepts } from '@/lib/concepts/load'
@@ -46,6 +49,11 @@ export default async function ConceptPage({ params }: PageProps<'/concepts/[id]'
     priority,
     stage,
   }))
+  const ordered = learningOrder(refs)
+  const currentIdx = ordered.findIndex((c) => c.id === concept.id)
+  const prevLesson = currentIdx > 0 ? ordered[currentIdx - 1] : undefined
+  const nextLesson = currentIdx >= 0 && currentIdx < ordered.length - 1 ? ordered[currentIdx + 1] : undefined
+  const context = lessonContext(concept)
 
   return (
     <main className="mx-auto w-full min-w-0 max-w-2xl space-y-8 px-4 py-8 md:px-6 md:py-12">
@@ -105,9 +113,11 @@ export default async function ConceptPage({ params }: PageProps<'/concepts/[id]'
       </section>
       <section className="rounded-2xl border border-line bg-surface p-4 md:p-6">
         {/* Chỉ truyền nội dung bài cần cho prompt, không truyền quiz */}
-        <AskAi lesson={lessonContext(concept)} />
+        <AskAi lesson={context} />
       </section>
       {concept.format === 2 && <LessonSources sources={concept.sources} />}
+      <LessonNav prev={prevLesson} next={nextLesson} />
+      <AskAiDrawer lesson={context} />
     </main>
   )
 }
