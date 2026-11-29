@@ -6,6 +6,8 @@ export const CURRICULUM = [
   ['agent-loops', 4, 2],
   ['agent-scope', 2, 1],
   ['ai-cost-limits', 3, 2],
+  ['ai-fallback-control', 4, 2],
+  ['ai-inference-roadmap', 4, 2],
   ['ai-task-context', 2, 2],
   ['api-endpoint', 2, 1],
   ['async-requests', 2, 2],

@@ -18,10 +18,10 @@ const reviewIds = [
 ]
 
 describe('nội dung ROUND-TEACH-2', () => {
-  it('đủ 58 bài có prompt rà lại trong bài tập thực hành', () => {
-    expect(concepts).toHaveLength(58)
+  it('đủ 60 bài có prompt rà lại trong bài tập thực hành', () => {
+    expect(concepts).toHaveLength(60)
     const reviewed = concepts.filter(c => c.format === 2 && c.exercise?.reviewPrompt?.trim())
-    expect(reviewed).toHaveLength(58)
+    expect(reviewed).toHaveLength(60)
   })
 
   it.each(reviewIds)('%s có prompt mới chỉ báo cáo, 3–5 điểm rà kèm cách kiểm', id => {
