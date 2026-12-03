@@ -6,6 +6,11 @@ prerequisites: [server-code]
 priority: 1
 stage: 1
 format: 2
+sources:
+  - title: OpenAI — Lịch ngừng model
+    url: https://developers.openai.com/api/docs/deprecations
+  - title: Google — Cách đặt tên model
+    url: https://ai.google.dev/gemini-api/docs/models
 signals:
   - "process.env."
   - ".env.local"
@@ -62,6 +67,8 @@ if (!apiKey) throw new Error('Thiếu cấu hình OPENAI_API_KEY')
 const siteName = process.env.NEXT_PUBLIC_SITE_NAME
 ```
 
+
+Tên model AI cũng nên có một chỗ cấu hình, chẳng hạn `AI_MODEL`, thay vì rải trong nhiều file. Ghi người theo dõi lịch ngừng model trên trang deprecations của hãng và kiểm model thay thế ở bản thử trước khi đổi bản thật. Biến cấu hình không tự giữ model sống mãi. Với Gemini, alias (tên trỏ tới model khác) như `latest` có thể đổi model đích; nếu cần ổn định, chọn phiên bản cụ thể rồi lên lịch kiểm lại.
 
 ## Tìm trong project của bạn
 

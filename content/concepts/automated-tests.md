@@ -6,6 +6,9 @@ prerequisites: [acceptance-criteria, functions]
 priority: 2
 stage: 2
 format: 2
+sources:
+  - title: OpenAI — Lịch ngừng model và cách kiểm khi chuyển
+    url: https://developers.openai.com/api/docs/deprecations
 signals:
   - "expect("
   - ".test.ts"
@@ -66,6 +69,8 @@ Còn đây là thay đổi của AI trong tình huống mở bài, xem bằng `g
 ```
 
 Dòng mô tả vẫn nói phí là 30.000đ, nhưng con số kỳ vọng đã thành 0. Chỉ cần đọc được hai dòng này là bạn chặn được sự cố.
+
+Với app gọi AI, test dùng **phản hồi giả** kiểm được cách app xử lý thành công, lỗi và hết hạn mức; nó không chứng minh model mới trả lời đạt yêu cầu. Trước khi đổi model, chuẩn bị bộ câu hỏi đại diện bằng dữ liệu giả và tiêu chí chấm cố định. Khi được phép gọi API thử có ngân sách, so model cũ và mới về kết quả, độ trễ và chi phí; ghi rõ phần nào chỉ kiểm bằng phản hồi giả. Không tự biến test thường ngày thành lượt gọi trả phí.
 
 ## Khi nào chưa cần
 

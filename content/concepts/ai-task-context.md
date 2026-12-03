@@ -6,6 +6,9 @@ prerequisites: [acceptance-criteria, debugging]
 priority: 2
 stage: 2
 format: 2
+sources:
+  - title: Anthropic — Thay đổi Claude API
+    url: https://platform.claude.com/docs/en/release-notes/overview
 signals:
   - "AGENTS.md"
   - "CLAUDE.md"
@@ -64,6 +67,8 @@ Cách làm: nêu nguyên nhân và kế hoạch trước, chờ tôi đồng ý
 Sáu dòng đầu mục này trả lời sáu câu hỏi: làm gì, ở đâu, cấm gì, bằng chứng nào, thế nào là xong, làm theo trình tự nào. Việc dọn code và nâng thư viện không biến mất. Chúng trở thành hai lần giao việc riêng, mỗi lần có commit riêng.
 
 Trước khi giao code một tính năng lớn, nhờ AI soạn **bản mô tả yêu cầu** ngắn gồm mục tiêu, người dùng, luồng chính, ngoài phạm vi và tiêu chí nghiệm thu. Với tính năng gia hạn gói học, chẳng hạn, bản mô tả phải nói ai được gia hạn, khách đi qua những bước nào và có bao gồm đổi gói không. Yêu cầu AI đánh dấu điều chưa rõ; founder tự đọc, sửa và duyệt bản này trước khi chia thành các việc nhỏ. AI giúp soạn câu chữ, không thay founder quyết định quy tắc, phạm vi hay điều kiện nghiệm thu.
+
+Khi dùng tính năng tóm tắt hội thoại (**compaction**) để rút ngắn lịch sử, hãy lưu quyết định quan trọng trong repo trước. Sau đó yêu cầu agent đối chiếu lại phạm vi và tiêu chí với file gốc. Ví dụ, bản tóm tắt nói “sửa thanh toán” nhưng không nhắc “chỉ dữ liệu giả”: nhắc lại ranh giới trước khi tiếp tục, không coi bản tóm tắt là quyết định mới.
 
 ## Tìm trong project của bạn
 
