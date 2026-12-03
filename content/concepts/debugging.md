@@ -173,6 +173,8 @@ return Response.json({ ok: true })
 - **Vì sao sai:** Cách nhanh nhất để dòng đỏ biến mất là bọc code trong `try/catch` rồi bỏ qua lỗi. Thông báo mất, sự cố vẫn còn, và giờ còn khó thấy hơn.
 - **Cách sửa:** Kiểm tra bằng kết quả kỳ vọng chứ không bằng việc hết thông báo. Đơn có thật sự nằm trong database không? Email có thật sự tới không?
 
+Lỗi cũng có thể không có dòng đỏ: **mong 5 ra 4**, chẳng hạn giỏ hàng giả có tổng số lượng là 5 nhưng màn hình hiện 4 dù request trả `200`. Ghi giá trị mong đợi và giá trị thực tế. Trên bản thử với dữ liệu giả, nhờ AI thêm log hoặc điểm dừng (breakpoint) để xem giá trị ở từng trạm dữ liệu: đầu vào → xử lý → phản hồi → màn hình. Tìm trạm đầu tiên giá trị lệch rồi xem ai đã đổi biến đó, tức hàm hay câu lệnh nào gán lại giá trị. Chỉ sửa sau khi có bằng chứng; không in dữ liệu khách hoặc khóa vào log, và gỡ log tạm sau khi kiểm xong.
+
 ### "Sửa nhiều chỗ một lượt cho nhanh"
 
 - **Vì sao sai:** Khi lỗi hết, bạn không biết thay đổi nào có tác dụng, thay đổi nào thừa. Khi lỗi còn, bạn không biết thay đổi nào vừa làm hỏng thêm.

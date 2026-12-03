@@ -80,3 +80,46 @@ describe('ba bài AI theo ROUND-LESSONS-AI-1', () => {
     expect(concept.exercise?.reviewPrompt).toContain('không gọi API')
   })
 })
+
+describe('bổ sung góc nhìn senior, giữ hợp đồng bài cũ', () => {
+  const additions = [
+    {
+      id: 'debugging', stage: 2,
+      prerequisites: ['browser-devtools', 'data-flow', 'error-handling'],
+      section: '### "Hết dòng đỏ là hết lỗi"',
+      terms: ['mong 5 ra 4', 'giá trị mong đợi', 'điểm dừng', 'từng trạm dữ liệu',
+        'trạm đầu tiên', 'ai đã đổi biến'],
+      answers: [
+        'Log của máy chủ tại thời điểm đó, vì mã 500 nghĩa là code phía máy chủ gặp lỗi',
+        'Làm lại đúng các bước tái hiện đã ghi để xem lỗi còn hay hết',
+        'Giao diện báo thành công nhưng đơn không được lưu, log không có gì',
+        'Ghi lại mỗi lần lỗi xảy ra (giờ, tài khoản, thao tác) và nhờ AI thêm log ở các trạm để tìm điều kiện chung',
+      ],
+    },
+    {
+      id: 'package-dependencies', stage: 1, prerequisites: [],
+      section: '## Tìm trong project của bạn',
+      terms: ['trang cài đặt chính thức', 'hệ điều hành', 'phiên bản', 'macOS/Linux',
+        'Windows', 'phương án khác', 'máy chủ'],
+      answers: [
+        'Cần khai báo phụ thuộc trực tiếp phù hợp vì gói kéo theo có thể thay đổi',
+        'Đối chiếu đúng tên có namespace với tài liệu chính thức',
+        'Quá trình cài có thể chạy script của gói; cần rà nguồn trước khi cài',
+        'Yêu cầu giải thích chuỗi phụ thuộc và phạm vi thay đổi trước khi duyệt',
+      ],
+    },
+  ] as const
+
+  it.each(additions)('$id có ý bổ sung đúng mục hiện có', ({ id, section, terms }) => {
+    const raw = fs.readFileSync(`content/concepts/${id}.md`, 'utf8')
+    const body = matter(raw).content.split(section)[1]?.split(/\n#{2,3} /)[0]
+    expect(body).toBeTruthy()
+    for (const term of terms) expect(body, `${id}: ${term}`).toContain(term)
+  })
+
+  it.each(additions)('$id giữ metadata và đáp án cũ', ({ id, stage, prerequisites, answers }) => {
+    const raw = fs.readFileSync(`content/concepts/${id}.md`, 'utf8')
+    expect(parseConcept(`${id}.md`, raw)).toMatchObject({ id, stage, prerequisites, format: 2 })
+    expect([...raw.matchAll(/^- \[x\] (.+)\r?$/gm)].map(match => match[1].trim())).toEqual(answers)
+  })
+})

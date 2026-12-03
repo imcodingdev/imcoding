@@ -76,6 +76,8 @@ Tìm tên gói trong câu `import ... from` ở `app/`, `src/`, rồi đối chi
 
 Với SDK (thư viện gọi dịch vụ) AI, đọc release notes trước khi nâng bản. SDK mới có thể đổi phiên bản API mặc định và có thay đổi không tương thích riêng, dù giữ nguyên tên model; Anthropic đã công bố trường hợp này (theo Anthropic, 10/2026). Yêu cầu agent nêu bản đang dùng, bản muốn nâng, thay đổi bắt buộc và cách kiểm trên bản thử. Không gộp nâng SDK vào một lần sửa giao diện.
 
+Trước khi cho AI cài, đọc **trang cài đặt chính thức** của đúng thư viện và phiên bản: yêu cầu hệ điều hành nào, phiên bản Node/Python hay công cụ đi kèm nào? Ví dụ giả định, thư viện chỉ hỗ trợ macOS/Linux thì cài trực tiếp lên Windows có thể lỗi; không ép cài chỉ để hết thông báo. Nhờ AI đối chiếu máy đang dùng với yêu cầu, đề xuất phương án khác hỗ trợ Windows hoặc chạy phần đó trên máy chủ có hệ điều hành được hỗ trợ. Bạn duyệt nơi chạy và cách kiểm trước; chưa rõ tương thích thì chưa cài.
+
 ## Tự giải thích
 
 ### Vì sao chúng ta phải chặn thư mục `node_modules` không cho lên Git, nhưng lại bắt buộc phải đưa file `package-lock.json` lên Git?
