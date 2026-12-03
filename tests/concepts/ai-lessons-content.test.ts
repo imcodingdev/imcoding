@@ -14,6 +14,13 @@ const allowedSources = new Set([
 
 const lessons = [
   {
+    id: 'ai-data-retention', group: 'auth',
+    prerequisites: ['security-boundaries', 'secrets'],
+    terms: ['log app', 'request', 'thread', 'dự án trả phí mới', 'dự án cũ',
+      'store=false', 'ZDR', 'có điều kiện', 'thông tin cá nhân', 'người duyệt',
+      'bằng chứng cấu hình', 'trang quyền riêng tư'],
+  },
+  {
     id: 'ai-model-lifecycle', group: 'deploy',
     prerequisites: ['environment-variables', 'automated-tests', 'ai-cost-limits'],
     terms: ['AI_MODEL', 'model dự phòng', 'endpoint', 'người theo dõi', 'deprecated',
