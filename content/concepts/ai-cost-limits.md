@@ -6,6 +6,15 @@ prerequisites: [api-endpoint, security-boundaries, deployment-environments]
 priority: 2
 stage: 3
 format: 2
+sources:
+  - title: OpenAI — Thay đổi API
+    url: https://developers.openai.com/api/docs/changelog
+  - title: OpenAI — Lịch ngừng model
+    url: https://developers.openai.com/api/docs/deprecations
+  - title: Anthropic — Thay đổi Claude API
+    url: https://platform.claude.com/docs/en/release-notes/overview
+  - title: Google — Thay đổi Gemini API
+    url: https://ai.google.dev/gemini-api/docs/changelog
 signals:
   - "openai."
   - "max_output_tokens"
@@ -37,7 +46,7 @@ Kẻ gọi không cần khóa. Endpoint của bạn cầm khóa và gọi AI tha
 
 Với app gọi AI, các lớp đó là:
 
-- **Budget (hạn mức ngân sách)** đặt ở trang quản trị của nhà cung cấp AI. Đây là lớp ngoài cùng, chặn được cả khi code của bạn có lỗi. Lưu ý đọc kỹ: tùy nhà cung cấp và tùy loại, có hạn mức chặn hẳn khi chạm trần, có loại chỉ gửi email cảnh báo.
+- **Budget (hạn mức ngân sách)** ở trang quản trị nhà cung cấp: chọn loại chặn khi chạm trần để bảo vệ khi code sai; loại chỉ gửi email không chặn chi tiêu.
 - **Quota (hạn ngạch) theo người dùng:** mỗi tài khoản được bao nhiêu lượt một ngày hoặc một tháng, đếm trong database.
 - **Rate limit (giới hạn tần suất):** mỗi người được bao nhiêu lượt trong một phút. Vượt thì trả mã `429`.
 - **Giới hạn độ dài đầu vào và đầu ra:** chặn văn bản quá dài trước khi gọi AI, và đặt trần cho câu trả lời.
@@ -49,7 +58,7 @@ Endpoint SAI, kiểu AI hay viết khi bạn chỉ yêu cầu "thêm tính năng
 export async function POST(req: Request) {
   const { text } = await req.json() // dài bao nhiêu cũng nhận
   const answer = await openai.responses.create({
-    model: 'gpt-5-mini',
+    model: process.env.AI_MODEL!,
     input: text // không biết ai gọi, không đếm lượt, không có trần
   })
   return Response.json({ text: answer.output_text })
@@ -69,15 +78,17 @@ export async function POST(req: Request) {
   if (typeof text !== 'string' || text.length > 4000)
     return Response.json({ error: 'Nội dung quá dài' }, { status: 400 })
   const answer = await openai.responses.create(
-    { model: 'gpt-5-mini', input: text, max_output_tokens: 800 },
+    { model: process.env.AI_MODEL!, input: text, max_output_tokens: 800 },
     { timeout: 20_000 }) // quá 20 giây thì bỏ
   return Response.json({ text: answer.output_text })
 }
 ```
 
-`ratelimit` ở đây là một bộ đếm lưu ở kho bên ngoài (ví dụ thư viện `@upstash/ratelimit`). Bộ đếm phải nằm ngoài code vì trên Vercel, mỗi yêu cầu có thể do một bản chạy khác nhau của hàm xử lý, biến trong bộ nhớ không dùng chung được.
+`ratelimit` dùng kho đếm bên ngoài (ví dụ `@upstash/ratelimit`), vì các bản chạy hàm trên Vercel không dùng chung bộ nhớ.
 
-Còn một lớp nữa nối với bài môi trường: bản Preview và máy làm việc dùng khóa AI riêng với hạn mức thấp. Một vòng lặp lỗi do agent viết ra lúc thử sẽ không đốt ngân sách của bản thật.
+Preview và máy làm việc dùng project AI riêng với khóa và hạn mức thấp, tránh lỗi lúc thử tiêu ngân sách bản thật.
+
+`AI_MODEL` phải được cấu hình với model còn hoạt động theo trang deprecations. Đổi model phải đo lại tiền: token suy nghĩ, cách chia token và phí ghi cache đều ảnh hưởng hóa đơn. Tính cả phí công cụ; kiểm ngân sách là trần chặn thật hay chỉ cảnh báo. Hết trần phải báo người dùng và dừng thử lại.
 
 ## Tìm trong project của bạn
 
@@ -167,7 +178,7 @@ Requests in the last hour: 41,200 (typical: 300)
 export async function POST(req: Request) {
   const { topic, length } = await req.json()
   const answer = await openai.responses.create({
-    model: 'gpt-5',
+    model: process.env.AI_MODEL!,
     input: `Viết bài ${length} chữ về: ${topic}`
   })
   return Response.json({ text: answer.output_text })
@@ -179,7 +190,7 @@ export async function POST(req: Request) {
 1. **Ai cũng gọi được, bao nhiêu lần cũng được.** Yêu cầu thêm giới hạn theo IP cho khách chưa đăng nhập, ví dụ vài lượt mỗi ngày, lưu bộ đếm ở kho bên ngoài. *Lý do:* quảng cáo kéo cả người dùng thật lẫn script tự động.
 2. **`length` do trình duyệt gửi lên.** Người gọi tự đặt `length` là một triệu được. Yêu cầu máy chủ chỉ chấp nhận vài giá trị cố định và đặt `max_output_tokens`. *Lý do:* giá mỗi lượt phải do máy chủ quyết định.
 3. **`topic` không giới hạn độ dài.** Yêu cầu chặn ở vài trăm ký tự. *Lý do:* đầu vào cũng tính tiền.
-4. **Model đắt cho bản dùng thử.** Cân nhắc model rẻ hơn cho khách chưa đăng nhập.
+4. **Chưa đo chi phí bản dùng thử.** Đo tiền mỗi tác vụ trước khi chọn model cho khách chưa đăng nhập.
 5. **Không có timeout và không có hạn mức ở nhà cung cấp.** Đặt cả hai trước ngày chạy quảng cáo, kèm email cảnh báo gửi về hộp thư bạn đọc hằng ngày. *Lý do:* đây là lớp cuối cùng khi các lớp trong code có sót.
 
 ## Lỗi suy luận hay gặp

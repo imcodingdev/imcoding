@@ -6,6 +6,11 @@ prerequisites: [git-commit, automated-tests, ai-task-context]
 priority: 1
 stage: 2
 format: 2
+sources:
+  - title: Google — Thay đổi Gemini API
+    url: https://ai.google.dev/gemini-api/docs/changelog
+  - title: Anthropic — Thay đổi Claude API
+    url: https://platform.claude.com/docs/en/release-notes/overview
 signals:
   - "git diff"
   - "git diff --stat"
@@ -74,6 +79,7 @@ Làm các bước này ngay sau lần tới AI báo "đã xong", trước khi co
 2. **Đọc các file nhạy cảm trước.** Nếu danh sách có một trong các file sau thì mở diff của nó đầu tiên: `package.json` (thư viện mới), `.env*` và `.gitignore` (khóa bí mật), `middleware.ts` hoặc `proxy.ts` (chặn truy cập), thư mục `supabase/migrations` (cấu trúc database và RLS), mọi file trong `app/api/`, và các file `.test.`.
 3. **Quét các dòng bị xóa.** Trong diff, tìm những dòng `-` có chứa `auth.getUser`, `if (!user)`, `401`, `403`, `role`, `policy`, `expect(`. Dòng kiểm tra bị xóa mà không có dòng `+` tương đương thay vào là có vấn đề.
 4. **Quét các dòng được thêm.** Tìm những dòng `+` có `NEXT_PUBLIC_`, `service_role`, `sk-`, `console.log(`, `.skip`, `catch {}`, hoặc tên một thư viện bạn chưa nghe. Mỗi kết quả là một câu hỏi cho AI.
+   Với tích hợp AI, đổi mỗi tên model chưa chứng minh tương thích. Rà thêm cấu hình `thinking`, tham số cũ, công cụ và lịch sử hội thoại gửi lại. Chẳng hạn, model mới bỏ tham số đang dùng có thể trả lỗi dù TypeScript vẫn qua. Yêu cầu agent chỉ ra thông báo của hãng và kết quả kiểm trên bản thử trước khi duyệt.
 5. **Tự thử từng tiêu chí.** Mở app, đi qua danh sách tiêu chí nghiệm thu. Thử cả trường hợp bị cấm: chưa đăng nhập, tài khoản thường, dữ liệu sai.
 6. **Ghi lại:**
    - Số file thay đổi / số file ngoài phạm vi: `[... / ...]`

@@ -6,6 +6,9 @@ prerequisites: []
 priority: 1
 stage: 1
 format: 2
+sources:
+  - title: Anthropic — Thay đổi Claude API và SDK
+    url: https://platform.claude.com/docs/en/release-notes/overview
 signals:
   - "package.json"
   - "package-lock.json"
@@ -20,7 +23,7 @@ Bạn bảo AI: *"Hãy thêm tính năng xuất hóa đơn ra file PDF có đón
 
 ### Đáp án
 
-AI không tra cứu danh bạ thư viện thật theo thời gian thực mà ghép các từ tiếng Anh nghe hợp lý lại với nhau, dẫn đến hiện tượng **bịa tên gói thư viện (package hallucination)**. Theo nghiên cứu về lỗi này, tỷ lệ AI bịa tên package không tồn tại là **trung bình ít nhất 5,2% với model thương mại và 21,7% với model mã nguồn mở (Spracklen et al., USENIX Security 2025)**. Nguy hiểm hơn, tin tặc lợi dụng điều này bằng kỹ thuật *slopsquatting*: tìm các tên gói AI hay bịa ra rồi đăng ký trước lên kho npm với mã độc bên trong. Nếu chạy `npm install` mà không kiểm tra, bạn đang tự tay tải và chạy mã độc trên máy mình.
+Nếu AI chưa tra cứu nguồn thật, nó có thể ghép các từ nghe hợp lý thành tên gói không tồn tại: **bịa tên gói thư viện (package hallucination)**. Có công cụ tìm kiếm không chứng minh agent đã dùng nó để xác minh gói này. Theo nghiên cứu về lỗi này, tỷ lệ AI bịa tên package không tồn tại là **trung bình ít nhất 5,2% với model thương mại và 21,7% với model mã nguồn mở (Spracklen et al., USENIX Security 2025)**. Nguy hiểm hơn, tin tặc lợi dụng điều này bằng kỹ thuật *slopsquatting*: tìm các tên gói AI hay bịa ra rồi đăng ký trước lên kho npm với mã độc bên trong. Nếu chạy `npm install` mà không kiểm tra, bạn đang tự tay tải và chạy mã độc trên máy mình.
 
 ## Ví dụ mẫu
 
@@ -70,6 +73,8 @@ Hãy mở dự án và kiểm kê các nhà cung cấp phần mềm theo 4 bư�
    - Dự án đang có mấy file khóa (lockfile) ở thư mục gốc?: `[ 1 / Nhiều hơn 1: ... ]`
 
 Tìm tên gói trong câu `import ... from` ở `app/`, `src/`, rồi đối chiếu `dependencies`/`devDependencies` và mục `node_modules/<tên-gói>` trong `package-lock.json` (đây là tên mục JSON, không phải yêu cầu mở thư mục dependency). Ổn: tên import khớp gói khai báo, lockfile ghi bản đã giải quyết. Có vấn đề: AI chỉ thêm import mà chưa khai báo gói trực tiếp, hoặc diff lockfile đổi hàng loạt gói ngoài yêu cầu. Lượt tải và ngày cập nhật chỉ là tín hiệu, không chứng nhận an toàn; cần đối chiếu tên và nguồn chính thức của tác giả. Không cài thử để kiểm kê.
+
+Với SDK (thư viện gọi dịch vụ) AI, đọc release notes trước khi nâng bản. SDK mới có thể đổi phiên bản API mặc định và có thay đổi không tương thích riêng, dù giữ nguyên tên model; Anthropic đã công bố trường hợp này (theo Anthropic, 10/2026). Yêu cầu agent nêu bản đang dùng, bản muốn nâng, thay đổi bắt buộc và cách kiểm trên bản thử. Không gộp nâng SDK vào một lần sửa giao diện.
 
 ## Tự giải thích
 

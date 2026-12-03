@@ -6,6 +6,9 @@ prerequisites: [authorization, secrets, input-validation]
 priority: 1
 stage: 3
 format: 2
+sources:
+  - title: Google — Thay đổi Gemini API
+    url: https://ai.google.dev/gemini-api/docs/changelog
 signals:
   - "SUPABASE_SERVICE_ROLE_KEY"
   - "DATABASE_URL"
@@ -66,6 +69,8 @@ STRIPE_SECRET_KEY="sk_test_XXXX-chuoi-gia-minh-hoa"
 ```
 
 Với cách thứ hai, agent có chạy nhầm lệnh xóa thì thứ mất là dữ liệu thử. Các cơ chế giới hạn hay dùng: một project Supabase riêng cho việc thử; khóa chế độ thử của dịch vụ thanh toán; tài khoản database chỉ có quyền đọc khi agent chỉ cần xem dữ liệu; chế độ chỉ đọc của công cụ kết nối database nếu công cụ có; và cài đặt bắt agent hỏi trước khi chạy lệnh.
+
+Ranh giới còn nằm ở nơi nhận dữ liệu. Với Gemini Generate Content API, dự án trả phí mới lưu request mặc định, kể cả khi trả lời dạng stream; dự án cũ giữ thiết lập hiện có (theo Google, 10/2026). Trước khi gửi nội dung khách, kiểm cài đặt logging tại hãng và dữ liệu thực sự gửi đi. Nguồn hướng dẫn tắt bằng `store=false` từng request hoặc cài đặt Logs and Datasets; cần xác minh cách áp dụng trong app. Ví dụ, app không ghi log nhưng prompt chứa hợp đồng thì bản sao vẫn có thể được lưu phía hãng.
 
 ## Tìm trong project của bạn
 

@@ -6,6 +6,13 @@ prerequisites: [environment-variables]
 priority: 1
 stage: 1
 format: 2
+sources:
+  - title: OpenAI — Thay đổi API
+    url: https://developers.openai.com/api/docs/changelog
+  - title: OpenAI — Lịch ngừng model
+    url: https://developers.openai.com/api/docs/deprecations
+  - title: Anthropic — Thay đổi Claude API
+    url: https://platform.claude.com/docs/en/release-notes/overview
 signals:
   - "sk-"
   - "API_KEY"
@@ -58,13 +65,15 @@ export async function POST(req: Request) {
   // ai biết đường dẫn /api/chat cũng gọi chùa và tiêu tiền AI của bạn được!
   const { question } = await req.json()
   const answer = await openai.responses.create({
-    model: 'gpt-5-mini',
+    model: process.env.AI_MODEL!, // cấu hình đã kiểm: có giá trị, model còn hoạt động
     input: question
   })
   return Response.json({ text: answer.output_text })
 }
 ```
 
+
+Khóa không lộ vẫn có thể hết hạn. OpenAI và Anthropic cho đặt ngày hết hạn khi tạo khóa; hãy ghi người phụ trách và kế hoạch thay khóa trước hạn trong cấu hình các môi trường, không ghi giá trị khóa vào tài liệu. Nếu quyền tạo khóa bị quản trị viên giới hạn, nhờ người quản lý cấp đúng loại, không dùng khóa cá nhân để lách. Khóa đã lộ vẫn phải thu hồi ngay, không chờ hết hạn.
 
 ## Tìm trong project của bạn
 
