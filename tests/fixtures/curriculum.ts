@@ -1,4 +1,4 @@
-// Bảng đã đối chiếu Lesson 4, ROUND-HARNESS-1, ROUND-GITHUB-1, ROUND-PYTHON-1 và ROUND-SA-1; kỳ vọng độc lập với nội dung.
+// Bảng đã đối chiếu Lesson 4, ROUND-HARNESS-1, ROUND-GITHUB-1, ROUND-PYTHON-1, ROUND-SA-1 và ROUND-LESSONS-AI-1; kỳ vọng độc lập với nội dung.
 export const CURRICULUM = [
   ['acceptance-criteria', 2, 1],
   ['agent-handoff', 2, 2],
@@ -9,6 +9,7 @@ export const CURRICULUM = [
   ['ai-data-retention', 3, 2],
   ['ai-fallback-control', 4, 2],
   ['ai-inference-roadmap', 4, 2],
+  ['ai-model-evaluation', 3, 2],
   ['ai-model-lifecycle', 3, 2],
   ['ai-task-context', 2, 2],
   ['api-endpoint', 2, 1],

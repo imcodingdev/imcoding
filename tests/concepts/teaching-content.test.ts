@@ -7,7 +7,7 @@ const notYetIds = [
   'system-tradeoffs', 'non-functional-requirements', 'concurrent-writes',
   'idempotency-retries', 'automated-tests', 'ci-cd', 'logging-monitoring',
   'backup-restore', 'schema-migrations', 'deployment-environments',
-  'preview-deploy', 'agent-loops', 'ai-model-lifecycle', 'ai-data-retention',
+  'preview-deploy', 'agent-loops', 'ai-model-lifecycle', 'ai-data-retention', 'ai-model-evaluation',
 ]
 const concepts = loadConcepts('content/concepts')
 const reviewIds = [
@@ -18,10 +18,10 @@ const reviewIds = [
 ]
 
 describe('nội dung ROUND-TEACH-2', () => {
-  it('đủ 62 bài có prompt rà lại trong bài tập thực hành', () => {
-    expect(concepts).toHaveLength(62)
+  it('đủ 63 bài có prompt rà lại trong bài tập thực hành', () => {
+    expect(concepts).toHaveLength(63)
     const reviewed = concepts.filter(c => c.format === 2 && c.exercise?.reviewPrompt?.trim())
-    expect(reviewed).toHaveLength(62)
+    expect(reviewed).toHaveLength(63)
   })
 
   it.each(reviewIds)('%s có prompt mới chỉ báo cáo, 3–5 điểm rà kèm cách kiểm', id => {
@@ -46,7 +46,7 @@ describe('nội dung ROUND-TEACH-2', () => {
     expect(review[1].trim()).toMatch(/^```text\n(?:(?!```)[\s\S])+\n```$/)
   })
 
-  it('đúng 14 bài đã chọn có mục Khi nào chưa cần', () => {
+  it('đúng 15 bài đã chọn có mục Khi nào chưa cần', () => {
     const ids = concepts.filter(c => c.format === 2 && c.notYet).map(c => c.id)
     expect(ids.sort()).toEqual([...notYetIds].sort())
   })

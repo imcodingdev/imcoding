@@ -6,7 +6,7 @@ import { lessonStepCount } from '@/lib/concepts/lesson'
 
 it('bài đánh đổi giữ ba đề xuất chưa cần, chín bước và giới hạn âm tiết', () => {
   const concepts = loadConcepts('content/concepts')
-  expect(concepts).toHaveLength(62)
+  expect(concepts).toHaveLength(63)
   const concept = concepts.find(concept => concept.id === 'system-tradeoffs')!
   if (concept.format !== 2) throw new Error('Cần bài v2')
   const lines = concept.notYet!.split('\n').filter(line => line.startsWith('- '))

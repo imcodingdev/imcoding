@@ -14,6 +14,13 @@ const allowedSources = new Set([
 
 const lessons = [
   {
+    id: 'ai-model-evaluation', group: 'systems',
+    prerequisites: ['acceptance-criteria', 'automated-tests', 'ai-cost-limits'],
+    terms: ['20–50', 'dữ liệu giả', 'ca khó', 'duyệt trước khi chạy', 'phản hồi giả',
+      'model thật', 'cấu hình', 'chất lượng', 'độ trễ', 'chi phí', 'trong repo',
+      'nền tảng eval', 'ngừng'],
+  },
+  {
     id: 'ai-data-retention', group: 'auth',
     prerequisites: ['security-boundaries', 'secrets'],
     terms: ['log app', 'request', 'thread', 'dự án trả phí mới', 'dự án cũ',
