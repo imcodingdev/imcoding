@@ -4,7 +4,10 @@ import { redactKey } from './redact'
 import { createSseParser } from './sse'
 import type { AiCallTrace, AiClient, AskRequest, KeyCheck } from './types'
 
-// Alias "latest" được Google ghi nhận trong tài liệu models (kiểm tra 2026-11-03)
+// Kiểm tra 2026-12-03: tài liệu models vẫn ghi nhận alias "latest".
+// Nguồn lưu cục bộ chưa xác nhận model đích hiện tại hay lịch ngừng alias;
+// chưa có thông báo phải đổi v1beta/streamGenerateContent, nên giữ nguyên.
+// Nguồn: https://ai.google.dev/gemini-api/docs/models và /changelog, /deprecations.
 export const GEMINI_MODEL = 'gemini-flash-latest'
 export const ASK_TIMEOUT_MS = 60_000
 export const CHECK_TIMEOUT_MS = 10_000
