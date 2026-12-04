@@ -128,10 +128,11 @@ test('v2: bàn phím, vùng chạm và giao diện tối', async ({ page }) => {
   await checkbox.focus()
   await page.keyboard.press('Space')
   await expect(checkbox).toBeChecked()
+  await expect(exercise.getByRole('button', { name: 'Bỏ chọn hết', exact: true })).toBeVisible()
   for (const section of [quiz, exercise]) {
     for (const target of await section.locator('label, button').all()) {
       const box = await target.boundingBox()
-      expect(box!.height).toBeGreaterThanOrEqual(44)
+      expect(box?.height, await target.innerText()).toBeGreaterThanOrEqual(44)
     }
   }
   await expect(quiz.locator('fieldset').first()).toHaveCSS('background-color', 'rgb(23, 31, 44)')

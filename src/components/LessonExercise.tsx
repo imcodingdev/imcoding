@@ -60,7 +60,7 @@ export function LessonExercise({ exercise, conceptId }: { exercise: Exercise; co
             <button
               type="button"
               onClick={() => setCompleted({})}
-              className="rounded px-2 py-1 text-xs font-medium text-ink-muted underline underline-offset-2 hover:text-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent"
+              className="min-h-[44px] rounded px-2 py-1 text-xs font-medium text-ink-muted underline underline-offset-2 hover:text-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent"
             >
               Bỏ chọn hết
             </button>
