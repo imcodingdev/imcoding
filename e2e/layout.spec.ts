@@ -1,4 +1,5 @@
 import { expect, test } from '@playwright/test'
+import { E2E_LESSON_COUNT } from './lesson-count'
 
 test('header có logo trỏ về trang chủ và link Bản đồ', async ({ page }) => {
   await page.goto('/')
@@ -20,7 +21,7 @@ test('tiến độ trong header chỉ hiện khi đã đăng nhập', async ({ p
   await expect(page.locator('header').getByRole('button', { name: 'Đăng nhập bằng GitHub' })).toBeVisible()
   await expect(page.locator('header').getByText('đã hiểu')).toHaveCount(0)
   await page.locator('header').getByRole('button', { name: 'Đăng nhập bằng GitHub' }).click()
-  await expect(page.locator('header').getByText('0/59 đã hiểu')).toBeVisible()
+  await expect(page.locator('header').getByText(`0/${E2E_LESSON_COUNT} đã hiểu`)).toBeVisible()
 })
 
 test('mobile: không cuộn ngang và vùng chạm header đủ lớn', async ({ page, isMobile }) => {

@@ -1,4 +1,5 @@
 import { expect, test } from '@playwright/test'
+import { E2E_LESSON_COUNT } from './lesson-count'
 
 const URL = '/concepts/client-server'
 const BTN = 'Mình đã hiểu bài này'
@@ -48,23 +49,23 @@ test('đánh dấu đã hiểu: hiện lời khen và bài nên học tiếp', a
   const n = await summaries.count()
   for (let i = 0; i < n; i++) await summaries.nth(i).click()
   await page.getByRole('button', { name: BTN }).click()
-  await expect(page.getByText('Tuyệt! Bạn đã hiểu 1/59 bài.')).toBeVisible()
+  await expect(page.getByText(`Tuyệt! Bạn đã hiểu 1/${E2E_LESSON_COUNT} bài.`)).toBeVisible()
   await expect(page.getByText('Bài nên học tiếp')).toBeVisible()
 })
 
 test('tiến độ ở header cập nhật ngay sau khi đánh dấu và giữ khi chuyển trang', async ({ page }) => {
   await page.goto(URL)
   await page.locator('header').getByRole('button', { name: 'Đăng nhập bằng GitHub' }).click()
-  await expect(page.locator('header').getByText('0/59 đã hiểu')).toBeVisible()
+  await expect(page.locator('header').getByText(`0/${E2E_LESSON_COUNT} đã hiểu`)).toBeVisible()
   const summaries = page.locator('details > summary').filter({ visible: true })
   const n = await summaries.count()
   for (let i = 0; i < n; i++) await summaries.nth(i).click()
   await page.getByRole('button', { name: BTN }).click()
   await expect(page.getByText('✓ Đã hiểu')).toBeVisible()
-  await expect(page.locator('header').getByText('1/59 đã hiểu')).toBeVisible()
+  await expect(page.locator('header').getByText(`1/${E2E_LESSON_COUNT} đã hiểu`)).toBeVisible()
   await page.getByRole('link', { name: '← Bản đồ' }).click()
   await expect(page).toHaveURL(/\/map$/)
-  await expect(page.locator('header').getByText('1/59 đã hiểu')).toBeVisible()
+  await expect(page.locator('header').getByText(`1/${E2E_LESSON_COUNT} đã hiểu`)).toBeVisible()
   await expect(page.getByTestId('today-card').getByRole('link', { name: /^Bài mới ·/ }).filter({ visible: true })).toHaveCount(0)
   await expect(page.getByTestId('today-card').locator('a[href^="/concepts/client-server#"]').filter({ visible: true })).toHaveCount(0)
 })

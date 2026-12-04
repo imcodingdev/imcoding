@@ -3,10 +3,11 @@ import matter from 'gray-matter'
 import { expect, it } from 'vitest'
 import { loadConcepts } from '@/lib/concepts/load'
 import { lessonStepCount } from '@/lib/concepts/lesson'
+import { LESSON_IDS } from '../fixtures/curriculum'
 
 it('bài đánh đổi giữ ba đề xuất chưa cần, chín bước và giới hạn âm tiết', () => {
   const concepts = loadConcepts('content/concepts')
-  expect(concepts).toHaveLength(63)
+  expect(concepts).toHaveLength(LESSON_IDS.length)
   const concept = concepts.find(concept => concept.id === 'system-tradeoffs')!
   if (concept.format !== 2) throw new Error('Cần bài v2')
   const lines = concept.notYet!.split('\n').filter(line => line.startsWith('- '))

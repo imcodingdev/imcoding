@@ -1,5 +1,6 @@
 import { expect, test } from '@playwright/test'
 import { LESSON_IDS } from '../tests/fixtures/curriculum'
+import { E2E_LESSON_COUNT } from './lesson-count'
 
 test.beforeEach(async ({ context }) => {
   await context.route('**/*', route => ['localhost', '127.0.0.1'].includes(new URL(route.request().url()).hostname) ? route.continue() : route.abort())
@@ -9,13 +10,13 @@ const openMapView = async (page: import('@playwright/test').Page, testInfo: impo
   if (testInfo.project.name === 'mobile') await page.getByRole('tab', { name: 'Sơ đồ' }).click()
 }
 
-// E2E nạp thêm v2-lesson: 58 bài chính + 1 fixture, không đưa fixture vào lộ trình thật.
-test('bản đồ có 58 bài và 1 fixture, bấm node chuyển trang', async ({ page }, testInfo) => {
+// E2E nạp thêm v2-lesson, không đưa fixture vào lộ trình thật.
+test('bản đồ có đủ bài và 1 fixture, bấm node chuyển trang', async ({ page }, testInfo) => {
   await page.goto('/map')
   await openMapView(page, testInfo)
   await expect(page.getByRole('heading', { level: 1 })).toHaveText('Bản đồ kiến thức')
   const nodes = page.locator('[data-testid="concept-node"]').filter({ visible: true })
-  await expect(nodes).toHaveCount(59)
+  await expect(nodes).toHaveCount(E2E_LESSON_COUNT)
   expect((await page.locator('.react-flow__node').filter({ visible: true }).evaluateAll(elements => elements.map(element => element.getAttribute('data-id')))).sort())
     .toEqual([...LESSON_IDS, 'v2-lesson'].sort())
   await nodes.filter({ hasText: 'Client–Server' }).first().click()
@@ -53,13 +54,13 @@ test('chưa đăng nhập: mọi node trung tính, có lời mời đăng nhập
   await page.goto('/map')
   await openMapView(page, testInfo)
   const nodes = page.locator('[data-testid="concept-node"]').filter({ visible: true })
-  await expect(nodes).toHaveCount(59)
-  await expect(page.locator('[data-testid="concept-node"][data-status="neutral"]').filter({ visible: true })).toHaveCount(59)
+  await expect(nodes).toHaveCount(E2E_LESSON_COUNT)
+  await expect(page.locator('[data-testid="concept-node"][data-status="neutral"]').filter({ visible: true })).toHaveCount(E2E_LESSON_COUNT)
   await expect(page.getByText('Đăng nhập để thấy tiến độ của bạn')).toBeVisible()
   await expect(page.getByText('Chưa học · Đã gặp trong code · Đã hiểu')).toBeVisible()
 })
 
-test('đã đánh dấu đã hiểu: node tô xanh, 58 node còn lại trung tính', async ({ page }, testInfo) => {
+test('đã đánh dấu đã hiểu: node tô xanh, các node còn lại trung tính', async ({ page }, testInfo) => {
   await page.goto('/concepts/client-server')
   await LOGIN(page)
   const summaries = page.locator('details > summary').filter({ visible: true })
@@ -73,7 +74,7 @@ test('đã đánh dấu đã hiểu: node tô xanh, 58 node còn lại trung tí
   await expect(done).toHaveCount(1)
   await expect(done).toContainText('Client–Server')
   await expect(done).toContainText('✓')
-  await expect(page.locator('[data-testid="concept-node"][data-status="neutral"]').filter({ visible: true })).toHaveCount(58)
+  await expect(page.locator('[data-testid="concept-node"][data-status="neutral"]').filter({ visible: true })).toHaveCount(E2E_LESSON_COUNT - 1)
   if (testInfo.project.name === 'mobile') await page.getByRole('tab', { name: 'Lộ trình' }).click()
   await expect(page.locator('[data-testid="concept-list"] a[data-status="understood"]').filter({ visible: true })).toHaveCount(1)
   await expect(page.getByText('Đăng nhập để thấy tiến độ của bạn').filter({ visible: true })).toHaveCount(0)
@@ -87,17 +88,17 @@ test('lỗi tải tiến độ: báo lỗi, node trung tính, không crash', asy
   await page.reload()
   await expect(page.getByText('Không tải được tiến độ')).toBeVisible()
   await openMapView(page, testInfo)
-  await expect(page.locator('[data-testid="concept-node"][data-status="neutral"]').filter({ visible: true })).toHaveCount(59)
+  await expect(page.locator('[data-testid="concept-node"][data-status="neutral"]').filter({ visible: true })).toHaveCount(E2E_LESSON_COUNT)
 })
 
-test('mobile: mặc định tab Lộ trình, bấm Sơ đồ thấy 59 node', async ({ page }, testInfo) => {
+test('mobile: mặc định tab Lộ trình, bấm Sơ đồ thấy đủ node', async ({ page }, testInfo) => {
   test.skip(testInfo.project.name !== 'mobile')
   await page.goto('/map')
   await expect(page.getByRole('tab', { name: 'Lộ trình' })).toHaveAttribute('aria-selected', 'true')
   await expect(page.locator('[data-testid="concept-list"] a[data-status][href="/concepts/client-server"]')).toBeVisible()
   await page.getByRole('tab', { name: 'Sơ đồ' }).click()
   await expect(page.getByRole('tab', { name: 'Sơ đồ' })).toHaveAttribute('aria-selected', 'true')
-  await expect(page.locator('[data-testid="concept-node"]').filter({ visible: true })).toHaveCount(59)
+  await expect(page.locator('[data-testid="concept-node"]').filter({ visible: true })).toHaveCount(E2E_LESSON_COUNT)
   await expect(page.locator('[data-testid="concept-node"]').first()).toBeVisible()
 })
 
@@ -105,7 +106,7 @@ test('desktop: sơ đồ luôn hiện, không có tab', async ({ page }, testInf
   test.skip(testInfo.project.name === 'mobile')
   await page.goto('/map')
   await expect(page.getByRole('tablist')).toBeHidden()
-  await expect(page.locator('[data-testid="concept-node"]').filter({ visible: true })).toHaveCount(59)
+  await expect(page.locator('[data-testid="concept-node"]').filter({ visible: true })).toHaveCount(E2E_LESSON_COUNT)
   await expect(page.locator('[data-testid="concept-node"]').first()).toBeVisible()
 })
 
@@ -161,20 +162,20 @@ test('tìm bài không dấu, lọc ngay trong Lộ trình và xoá để hiện
   await expect(search).toHaveAttribute('placeholder', 'Ví dụ: database, đăng nhập, bảo mật')
   const list = page.getByTestId('concept-list').filter({ visible: true })
   const lessons = list.locator('a[data-status]').filter({ visible: true })
-  await expect(lessons).toHaveCount(59)
+  await expect(lessons).toHaveCount(E2E_LESSON_COUNT)
   await search.fill('dang nhap')
   await expect(list.locator('a[data-status][href="/concepts/authentication"]')).toBeVisible()
-  await expect(lessons).not.toHaveCount(59)
+  await expect(lessons).not.toHaveCount(E2E_LESSON_COUNT)
   await expect(page.getByRole('main').locator('[aria-live="polite"]')).toHaveText(`Tìm thấy ${await lessons.count()} bài`)
   await expect(page).toHaveURL(/\/map$/)
   // Tìm kiếm chỉ lọc danh sách, sơ đồ vẫn có toàn bộ bài.
   await openMapView(page, testInfo)
-  await expect(page.getByTestId('concept-node').filter({ visible: true })).toHaveCount(59)
+  await expect(page.getByTestId('concept-node').filter({ visible: true })).toHaveCount(E2E_LESSON_COUNT)
   if (testInfo.project.name === 'mobile') await page.getByRole('tab', { name: 'Lộ trình' }).click()
   await page.getByRole('button', { name: 'Xoá tìm kiếm' }).click()
   await expect(search).toHaveValue('')
   await expect(search).toBeFocused()
-  await expect(lessons).toHaveCount(59)
+  await expect(lessons).toHaveCount(E2E_LESSON_COUNT)
   await expect(page.getByRole('button', { name: 'Xoá tìm kiếm' }).filter({ visible: true })).toHaveCount(0)
 })
 

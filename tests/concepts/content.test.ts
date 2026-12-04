@@ -21,7 +21,7 @@ function v1Concepts() {
   })
 }
 
-describe('nội dung lộ trình 63 bài', () => {
+describe('nội dung lộ trình', () => {
   it.each(files)('$name tuân thủ parser theo format của bài', ({ name, raw }) => {
     expect(() => parseConcept(name, raw)).not.toThrow()
   })
@@ -37,14 +37,14 @@ describe('nội dung lộ trình 63 bài', () => {
   it('loadConcepts() đọc được thư mục content/concepts không lỗi', () => {
     expect(() => loadConcepts()).not.toThrow()
   })
-  it('đúng 63 bài với priority đã chốt cho từng id', () => {
+  it('đủ bài trong curriculum với priority đã chốt cho từng id', () => {
     const list = loadConcepts()
-    expect(list).toHaveLength(63)
+    expect(list).toHaveLength(LESSON_IDS.length)
     for (const [id, , priority] of CURRICULUM) {
       expect(list.find(c => c.id === id)?.priority, id).toBe(priority)
     }
   })
-  it('tập id đúng 63 id đã chốt', () => {
+  it('tập id đúng các id đã chốt trong curriculum', () => {
     expect(loadConcepts().map((c) => c.id).sort()).toEqual([...LESSON_IDS].sort())
   })
   it('mỗi mục "Trong code" có khối code', () => {
@@ -72,9 +72,10 @@ describe('nội dung lộ trình 63 bài', () => {
     for (const [id, stage] of CURRICULUM) {
       expect(list.find(c => c.id === id)?.stage, id).toBe(stage)
     }
-    expect([1, 2, 3, 4].map(stage => list.filter(c => c.stage === stage).length)).toEqual([6, 33, 18, 6])
+    expect([1, 2, 3, 4].map(stage => list.filter(c => c.stage === stage).length))
+      .toEqual([1, 2, 3, 4].map(stage => CURRICULUM.filter(([, expectedStage]) => expectedStage === stage).length))
   })
-  it('mọi prerequisite có thật và đồ thị 63 bài không có vòng', () => {
+  it('mọi prerequisite có thật và đồ thị toàn bộ bài không có vòng', () => {
     const concepts = files.map(({ name, raw }) => parseConcept(name, raw))
     const ids = new Set(concepts.map(c => c.id))
     for (const concept of concepts) {

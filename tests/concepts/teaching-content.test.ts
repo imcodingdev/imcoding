@@ -2,6 +2,7 @@ import fs from 'node:fs'
 import matter from 'gray-matter'
 import { describe, expect, it } from 'vitest'
 import { loadConcepts } from '@/lib/concepts/load'
+import { LESSON_IDS } from '../fixtures/curriculum'
 
 const notYetIds = [
   'system-tradeoffs', 'non-functional-requirements', 'concurrent-writes',
@@ -18,10 +19,10 @@ const reviewIds = [
 ]
 
 describe('nội dung ROUND-TEACH-2', () => {
-  it('đủ 63 bài có prompt rà lại trong bài tập thực hành', () => {
-    expect(concepts).toHaveLength(63)
+  it('đủ bài trong curriculum có prompt rà lại trong bài tập thực hành', () => {
+    expect(concepts).toHaveLength(LESSON_IDS.length)
     const reviewed = concepts.filter(c => c.format === 2 && c.exercise?.reviewPrompt?.trim())
-    expect(reviewed).toHaveLength(63)
+    expect(reviewed).toHaveLength(LESSON_IDS.length)
   })
 
   it.each(reviewIds)('%s có prompt mới chỉ báo cáo, 3–5 điểm rà kèm cách kiểm', id => {
