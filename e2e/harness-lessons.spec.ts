@@ -9,7 +9,7 @@ const lessons = [
 ]
 
 for (const lesson of lessons) {
-  test(`${lesson.id}: đủ bài, nguồn ở cuối và không tràn ngang`, async ({ page }) => {
+  test(`${lesson.id}: đủ bài, nguồn sau nội dung và không tràn ngang`, async ({ page }) => {
     await page.goto(`/concepts/${lesson.id}`)
     await expect(page.getByRole('heading', { level: 1 })).toHaveText(lesson.title)
     await expect(page.locator('fieldset')).toHaveCount(4)
@@ -23,7 +23,14 @@ for (const lesson of lessons) {
       await expect(link).toHaveAttribute('rel', 'noopener noreferrer')
       await expect(link).toHaveAttribute('href', new RegExp(`^https://github\\.com/walkinglabs/learn-harness-engineering/blob/main/docs/en/lectures/lecture-${number}-[^/]+/index\\.md$`))
     }
-    expect(await footer.evaluate(element => element === element.parentElement?.lastElementChild)).toBe(true)
+    const steps = page.locator('main section[id^="buoc-"]')
+    await expect(steps.last().getByRole('heading', { level: 2, name: /Bài tập thực hành/ })).toBeVisible()
+    // Nguồn phải sau mọi bước; điều hướng và khung Hỏi AI có thể đứng sau nguồn.
+    expect(await footer.evaluate(element => {
+      const sections = element.closest('main')!.querySelectorAll('section[id^="buoc-"]')
+      return sections.length > 0 && [...sections].every(section =>
+        !!(section.compareDocumentPosition(element) & Node.DOCUMENT_POSITION_FOLLOWING))
+    })).toBe(true)
     expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true)
   })
 }

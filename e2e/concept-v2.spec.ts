@@ -59,7 +59,7 @@ test('v2: chấm sai/đúng, đổi tổng điểm, làm lại và tải lại k
   await expect(quiz.locator('input:checked')).toHaveCount(0)
 })
 
-test('v2: bài tập đủ bước, tick cục bộ, kết quả và sao chép prompt', async ({ page }) => {
+test('v2: bài tập giữ tick sau tải lại, bỏ chọn được và sao chép prompt', async ({ page }) => {
   await page.addInitScript(() => {
     Object.defineProperty(navigator, 'clipboard', { value: {
       writeText: async (text: string) => { document.documentElement.dataset.copiedPrompt = text },
@@ -74,8 +74,14 @@ test('v2: bài tập đủ bước, tick cục bộ, kết quả và sao chép p
     await expect(exercise.getByRole('checkbox', { name: step, exact: true })).toBeVisible()
   }
   const first = exercise.getByRole('checkbox').first()
+  const second = exercise.getByRole('checkbox').nth(1)
+  const reset = exercise.getByRole('button', { name: 'Bỏ chọn hết', exact: true })
+  await expect(exercise.locator('input:checked')).toHaveCount(0)
+  await expect(reset).toHaveCount(0)
   await first.check()
   await expect(first).toBeChecked()
+  await second.check()
+  await expect(exercise.getByText('Đã xong 2/3 bước')).toBeVisible()
   await expect(exercise.getByRole('heading', { name: 'Kết quả đúng', exact: true })).toBeVisible()
   await expect(exercise.getByText('Danh sách chỉ có tên biến và vị trí, không có giá trị khóa.')).toBeVisible()
   await expect(exercise.getByRole('heading', { name: 'Nhờ AI rà lại', exact: true })).toBeVisible()
@@ -83,7 +89,23 @@ test('v2: bài tập đủ bước, tick cục bộ, kết quả và sao chép p
   await expect(exercise.getByText('Đã chép')).toBeVisible()
   await expect(page.locator('html')).toHaveAttribute('data-copied-prompt', 'Rà lại danh sách trên nhánh thử. Chỉ báo cáo, không tự sửa.')
   await page.reload()
+  await expect(first).toBeChecked()
+  await expect(second).toBeChecked()
+  await expect(exercise.getByRole('checkbox').nth(2)).not.toBeChecked()
+  await expect(exercise.getByText('Đã xong 2/3 bước')).toBeVisible()
+  await first.uncheck()
+  await expect(exercise.getByText('Đã xong 1/3 bước')).toBeVisible()
+  await page.reload()
+  await expect(second).toBeChecked()
   await expect(first).not.toBeChecked()
+  await reset.click()
+  await expect(exercise.locator('input:checked')).toHaveCount(0)
+  await expect(exercise.getByText('Đã xong 0/3 bước')).toBeVisible()
+  await expect(reset).toHaveCount(0)
+  await page.reload()
+  await expect(exercise.locator('input:checked')).toHaveCount(0)
+  await expect(exercise.getByText('Đã xong 0/3 bước')).toBeVisible()
+  await expect(reset).toHaveCount(0)
 })
 
 test('v2: bàn phím, vùng chạm và giao diện tối', async ({ page }) => {
